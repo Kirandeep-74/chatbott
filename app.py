@@ -24,7 +24,6 @@ SUPABASE_URL = get_secret("SUPABASE_URL")
 SUPABASE_KEY = get_secret("SUPABASE_PUBLISHABLE_KEY") or get_secret("SUPABASE_KEY")
 MODEL_NAME = get_secret("GEMINI_MODEL") or "gemini-3.5-flash-lite"
 TTS_MODEL = get_secret("GEMINI_TTS_MODEL") or "gemini-2.5-flash-preview-tts"
-TTS_MODEL = get_secret("GEMINI_TTS_MODEL") or "gemini-3.6-flash-preview-tts"
 TTS_VOICE = get_secret("GEMINI_TTS_VOICE") or "Kore"
 
 if not GEMINI_API_KEY:
@@ -35,7 +34,10 @@ if not SUPABASE_URL or not SUPABASE_KEY:
     st.stop()
 
 try:
-    gemini_client = genai.Client(api_key=GEMINI_API_KEY)
+    gemini_client = genai.Client(
+    api_key=GEMINI_API_KEY,
+    http_options=types.HttpOptions(api_version="v1beta")
+    )
     supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
 except Exception as e:
     st.error("❌ Could not initialize Gemini or Supabase.")
